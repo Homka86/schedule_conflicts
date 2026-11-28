@@ -148,7 +148,12 @@ python -m ruff format --check schedule_conflicts tests
 | Функция внутри сервиса | Команда запуска, JSON-результат и тесты самостоятельного сценария |
 | Отдельного отчёта в этой работе не было | Автономный HTML с расписанием, подсветкой и пояснениями конфликтов |
 
-**Текущий этап:** алгоритм, JSON-ввод и вывод, HTML-отчёт, команда запуска и тесты реализованы. Quality CI и Project CI ещё не созданы. Итоговое задание пока не завершено.
+## GitHub Actions
+
+- **[Quality CI](.github/workflows/01-quality.yml)** запускается при push в main, pull request и вручную. Проверяет Ruff, форматирование и тесты анализатора.
+- **[Project CI](.github/workflows/02-project.yml)** запускается при push в main и вручную. Обрабатывает `data/schedule.json` и сохраняет `result.json` и `report.html` в артефакте `schedule-report`.
+
+Запуски доступны во вкладке [Actions](https://github.com/Homka86/schedule_conflicts/actions). Откройте запуск Project CI, скачайте внизу `schedule-report` и откройте `report.html` из архива. Входные данные — пример из репозитория. Подробные ссылки и сведения для проверки — в [SUBMISSION.md](SUBMISSION.md).
 
 ## Ограничения
 
@@ -160,5 +165,5 @@ python -m ruff format --check schedule_conflicts tests
 - [Исходный README учебного шаблона](docs/TEMPLATE_README.md).
 - [Декларация ИИ](AI_MODELS.md), [форма сдачи](SUBMISSION.md).
 
-Демонстрационные программы, тесты, скрипты и GitVerse-workflow шаблона убраны: они относились к другому примеру. Документы задания сохранены. GitHub Actions будут созданы для анализатора отдельно.
+Демонстрационные программы, тесты, скрипты и GitVerse-workflow шаблона убраны: они относились к другому примеру. Документы задания сохранены. GitHub Actions настроены отдельно для анализатора.
 
