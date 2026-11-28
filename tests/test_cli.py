@@ -95,3 +95,64 @@ class CommandLineTests(unittest.TestCase):
 
     def test_input_argument_is_required(self):
         self.assertEqual(self.run_cli().returncode, 2)
+
+    def test_json_and_html_are_saved_even_with_conflicts_in_strict_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "json" / "result.json"
+            html = Path(directory) / "html" / "report.html"
+            result = self.run_cli(
+                "--input",
+                "data/schedule.json",
+                "--output",
+                output,
+                "--html",
+                html,
+                "--fail-on-conflicts",
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(
+                json.loads(output.read_text())["summary"]["conflict_count"], 2
+            )
+            self.assertIn(
+                "Общий преподаватель: teacher-1", html.read_text(encoding="utf-8")
+            )
+
+    def test_html_only_preserves_json_stdout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            html = Path(directory) / "report.html"
+            result = self.run_cli("--input", "data/schedule_valid.json", "--html", html)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["conflicts"], [])
+            self.assertIn("Пересечений не найдено", html.read_text(encoding="utf-8"))
+
+    def test_html_cannot_overwrite_input_or_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.json"
+            original = '{"schema_version": 1, "lessons": []}'
+            path.write_text(original, encoding="utf-8")
+            result = self.run_cli("--input", path, "--html", path)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+            output = Path(directory) / "result.json"
+            result = self.run_cli("--input", path, "--html", output, "--output", output)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(output.exists())
+
+    def test_invalid_input_creates_neither_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            output = Path(directory) / "result.json"
+            html = Path(directory) / "report.html"
+            source.write_text("{}", encoding="utf-8")
+            result = self.run_cli("--input", source, "--output", output, "--html", html)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(output.exists())
+            self.assertFalse(html.exists())
+
+    def test_html_write_error_has_no_success_stdout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_cli("--input", "data/schedule.json", "--html", directory)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Traceback", result.stderr)
