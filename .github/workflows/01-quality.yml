@@ -1,0 +1,36 @@
+name: Quality CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Проверка проекта
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачать код репозитория
+        uses: actions/checkout@v4
+
+      - name: Установить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Установить инструменты проверки
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Проверить код с помощью Ruff
+        run: python -m ruff check schedule_conflicts tests
+
+      - name: Проверить форматирование
+        run: python -m ruff format --check schedule_conflicts tests
+
+      - name: Запустить тесты анализатора и отчёта
+        run: python -m unittest discover -s tests -v
