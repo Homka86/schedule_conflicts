@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lessons": [
+    {
+      "id": "math-1",
+      "teacher_id": "teacher-1",
+      "student_id": "student-1",
+      "day": "mon",
+      "time": "12:00",
+      "duration": 90
+    },
+    {
+      "id": "math-2",
+      "teacher_id": "teacher-1",
+      "student_id": "student-2",
+      "day": "mon",
+      "time": "13:00",
+      "duration": 60
+    },
+    {
+      "id": "english-1",
+      "teacher_id": "teacher-2",
+      "student_id": "student-1",
+      "day": "mon",
+      "time": "12:30",
+      "duration": 60
+    },
+    {
+      "id": "math-3",
+      "teacher_id": "teacher-1",
+      "student_id": "student-3",
+      "day": "mon",
+      "time": "14:00",
+      "duration": 60
+    },
+    {
+      "id": "cancelled-1",
+      "teacher_id": "teacher-1",
+      "student_id": "student-4",
+      "day": "mon",
+      "time": "12:00",
+      "duration": 60,
+      "status": "cancelled"
+    }
+  ]
+}
